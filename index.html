@@ -1,1 +1,260 @@
 
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jarbis AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1020;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:20px;background:#151d35;
+ display:flex;justify-content:space-between;
+ align-items:center;border-bottom:1px solid #293451;
+}
+.logo{font-size:25px;font-weight:bold;color:#9b8cff}
+main{max-width:750px;margin:auto;padding:18px}
+h2{color:#a99aff}
+.card{
+ background:#171f37;padding:16px;
+ border:1px solid #303c5d;
+ border-radius:15px;margin:13px 0;
+}
+select,input,textarea{
+ background:#222d49;color:white;
+ border:1px solid #465578;
+ border-radius:10px;padding:13px;
+ width:100%;font-size:16px;margin:7px 0;
+}
+button{
+ background:#7764ed;color:white;
+ border:0;border-radius:10px;
+ padding:13px 16px;font-size:15px;
+ margin:4px;cursor:pointer;
+}
+button:active{opacity:.7}
+.secondary{background:#34415f}
+#chat{
+ height:260px;overflow-y:auto;
+ background:#10182c;padding:12px;
+ border-radius:12px;
+}
+.msg{padding:12px;margin:8px 0;
+ border-radius:12px;white-space:pre-wrap}
+.me{background:#5145a7;margin-left:25px}
+.bot{background:#26344f;margin-right:25px}
+.actions{display:flex;flex-wrap:wrap;gap:5px}
+.small{color:#9eabc7;font-size:13px}
+#approval{
+ display:none;background:#302744;
+ border:1px solid #a18aff;padding:15px;
+ border-radius:12px;margin-top:12px;
+}
+footer{text-align:center;padding:25px;color:#7785a5}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">🤖 JARBIS-AI</div>
+ <div>🟢 Online</div>
+</header>
+
+<main>
+ <section class="card">
+  <h2>Сәлем! Мен Jarbis-ai 👋</h2>
+  <p>Сенің жеке ақылды көмекшің.</p>
+  <p class="small">Мен тапсырмаларды сенің рұқсатыңмен орындауға көмектесемін.</p>
+  <select id="language" onchange="changeLanguage()">
+   <option value="kk">🇰🇿 Қазақша</option>
+   <option value="ru">🇷🇺 Русский</option>
+   <option value="uz">🇺🇿 O‘zbekcha</option>
+  </select>
+ </section>
+
+ <section class="card">
+  <h2>💬 AI чат</h2>
+  <div id="chat">
+   <div class="msg bot">Сәлем! Мен Jarbis-ai. Қандай тапсырма орындаймыз?</div>
+  </div>
+  <input id="question" placeholder="Маған тапсырма бер..." />
+  <div class="actions">
+   <button onclick="sendMessage()">Жіберу ➤</button>
+   <button class="secondary" onclick="voiceInput()">🎙️ Дауыс</button>
+   <button class="secondary" onclick="speak()">🔊 Оқу</button>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>⚡ Жылдам тапсырмалар</h2>
+  <div class="actions">
+   <button onclick="task('Презентация дайында')">📊 Слайд</button>
+   <button onclick="task('Мәтін жаз')">📝 Мәтін</button>
+   <button onclick="task('Аударма жаса')">🌍 Аударма</button>
+   <button onclick="task('Күндік жоспар құр')">📅 Жоспар</button>
+  </div>
+  <div id="approval">
+   <h3>🔐 Рұқсат сұрау</h3>
+   <p id="taskText"></p>
+   <p class="small">Осы тапсырманы орындауға рұқсат бересің бе?</p>
+   <button onclick="approve()">✅ Рұқсат беру</button>
+   <button class="secondary" onclick="cancelTask()">❌ Бас тарту</button>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>📱 Қосымшалар</h2>
+  <p class="small">Болашақта ресми байланыс орнатамыз.</p>
+  <div class="actions">
+   <button onclick="appInfo('Telegram')">✈️ Telegram</button>
+   <button onclick="appInfo('Instagram')">📸 Instagram</button>
+   <button onclick="appInfo('YouTube')">▶️ YouTube</button>
+   <button onclick="appInfo('WhatsApp')">💬 WhatsApp</button>
+  </div>
+ </section>
+
+ <section class="card">
+  <h2>🧠 Менің мүмкіндіктерім</h2>
+  <p>✔ Үш тілде жұмыс істеу</p>
+  <p>✔ Сұрақтарға жауап беру</p>
+  <p>✔ Презентация жоспарын дайындау</p>
+  <p>✔ Мәтін және аударма жасау</p>
+  <p>✔ Дауыспен сөйлесу</p>
+  <p>✔ Рұқсатпен тапсырма орындау</p>
+ </section>
+</main>
+
+<footer>
+ Jarbis-ai © 2026 | Your personal AI assistant
+</footer>
+
+<script>
+let currentTask = "";
+let lastAnswer = "";
+
+const translations = {
+ kk: {
+  hello:"Сәлем! Мен Jarbis-ai. Қандай тапсырма орындаймыз?",
+  placeholder:"Маған тапсырма бер...",
+  permission:"Тапсырма дайын. Орындауға рұқсат бересің бе?",
+  approved:"Рұқсат берілді! Тапсырманың үлгісін дайындадым.",
+  cancel:"Тапсырма тоқтатылды."
+ },
+ ru: {
+  hello:"Привет! Я Jarbis-ai. Какую задачу выполним?",
+  placeholder:"Напиши своё задание...",
+  permission:"Задание готово. Разрешаешь выполнить?",
+  approved:"Разрешение получено! Я подготовил пример.",
+  cancel:"Задание отменено."
+ },
+ uz: {
+  hello:"Salom! Men Jarbis-ai. Qanday vazifani bajaramiz?",
+  placeholder:"Vazifangizni yozing...",
+  permission:"Vazifa tayyor. Bajarishga ruxsat berasizmi?",
+  approved:"Ruxsat berildi! Namuna tayyorlandi.",
+  cancel:"Vazifa bekor qilindi."
+ }
+};
+
+function lang(){
+ return translations[document.getElementById("language").value];
+}
+
+function changeLanguage(){
+ document.getElementById("question").placeholder=lang().placeholder;
+}
+
+function addMessage(text,type){
+ const box=document.getElementById("chat");
+ const div=document.createElement("div");
+ div.className="msg "+type;
+ div.textContent=text;
+ box.appendChild(div);
+ box.scrollTop=box.scrollHeight;
+}
+
+function sendMessage(){
+ const input=document.getElementById("question");
+ const q=input.value.trim();
+ if(!q)return;
+ addMessage(q,"me");
+ input.value="";
+ currentTask=q;
+ document.getElementById("taskText").textContent=
+ lang().permission+"\n\n"+q;
+ document.getElementById("approval").style.display="block";
+}
+
+function task(name){
+ currentTask=name;
+ document.getElementById("taskText").textContent=
+ name+"\n"+lang().permission;
+ document.getElementById("approval").style.display="block";
+}
+
+function approve(){
+ if(!currentTask)return;
+ const q=currentTask.toLowerCase();
+ let result="Тапсырма қабылданды. Бұл әзірше демонстрациялық нұсқа. Нағыз AI қызметін қосу қажет.";
+
+ if(q.includes("слайд") || q.includes("презентация")){
+  result="📊 Презентация жоспары:\n1. Тақырып\n2. Кіріспе\n3. Негізгі бөлім\n4. Мысалдар\n5. Қорытынды\n\nТолық слайд жасау үшін AI және файл жасау қызметін қосамыз.";
+ } else if(q.includes("аудар")){
+  result="🌍 Аударма тапсырмасы қабылданды. Аударылатын мәтінді және тілді нақтылау қажет.";
+ } else if(q.includes("жоспар")){
+  result="📅 Күндік жоспар:\n09:00 – Оқу\n11:00 – Жұмыс\n14:00 – Демалыс\n16:00 – Тапсырмалар\n20:00 – Қорытынды.";
+ } else if(q.includes("мәтін")){
+  result="📝 Мәтін жазу тапсырмасы қабылданды. Тақырыбын көрсетсең, мәтін үлгісін дайындауға болады.";
+ }
+
+ lastAnswer=result;
+ addMessage(lang().approved+"\n\n"+result,"bot");
+ document.getElementById("approval").style.display="none";
+ currentTask="";
+}
+
+function cancelTask(){
+ document.getElementById("approval").style.display="none";
+ addMessage(lang().cancel,"bot");
+ currentTask="";
+}
+
+function appInfo(name){
+ addMessage(name+": Бұл қосымшамен ресми API арқылы байланыс орнату келесі кезеңде жасалады. Әзірге нақты аккаунт әрекеттері орындалмайды.","bot");
+}
+
+function voiceInput(){
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){
+  addMessage("Бұл браузерде дауыс тану қолжетімсіз.","bot");
+  return;
+ }
+ const recognition=new Speech();
+ const code={kk:"kk-KZ",ru:"ru-RU",uz:"uz-UZ"};
+ recognition.lang=code[document.getElementById("language").value];
+ recognition.onresult=e=>{
+  document.getElementById("question").value=
+  e.results[0][0].transcript;
+ };
+ recognition.start();
+}
+
+function speak(){
+ if(!lastAnswer){
+  lastAnswer=lang().hello;
+ }
+ if(!window.speechSynthesis)return;
+ const utterance=new SpeechSynthesisUtterance(lastAnswer);
+ const code={kk:"kk-KZ",ru:"ru-RU",uz:"uz-UZ"};
+ utterance.lang=code[document.getElementById("language").value];
+ speechSynthesis.speak(utterance);
+}
+
+</script>
+</body>
+</html>
+
